@@ -1,89 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Plow — Plymouth, MN</title>
-<meta name="description" content="Live Plymouth, Minnesota snowplow dashboard: where every truck is, where it has been, who is salting, and the snow forecast.">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%231a6ee6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="style.css?v=9">
-</head>
-<body>
-
-<header class="top">
-  <div class="brand"><span class="word">PLOW</span><span class="place">Plymouth, Minnesota</span></div>
-  <div class="status" id="status" aria-live="polite">Connecting&hellip;</div>
-</header>
-
-<div class="app">
-  <aside class="panel" id="panel" aria-label="Plow dashboard">
-
-    <div id="alerts"></div>
-
-    <section class="sec" aria-labelledby="fleetH">
-      <h2 id="fleetH">Fleet now</h2>
-      <p class="note" id="notice" hidden></p>
-      <div class="stats">
-        <div class="stat"><div class="sv" id="sMoving">&ndash;</div><div class="sl" id="sMovingLabel">Trucks moving</div><div class="ss" id="sMovingSub">&nbsp;</div></div>
-        <div class="stat"><div class="sv" id="sSalting">&ndash;</div><div class="sl">Salting now</div><div class="ss" id="sSaltingSub">&nbsp;</div></div>
-        <div class="stat"><div class="sv" id="sMiles">&ndash;</div><div class="sl">Miles driven</div><div class="ss">since 12 AM</div></div>
-        <div class="stat"><div class="sv" id="sTemp">&ndash;</div><div class="sl">Road temp</div><div class="ss" id="sTempSub">(avg)</div></div>
-      </div>
-    </section>
-
-    <section class="sec" id="forecast" aria-labelledby="fcH">
-      <h2 id="fcH">Snow forecast</h2>
-      <table class="fc">
-        <thead><tr><th scope="col">Period</th><th scope="col">Snow</th><th scope="col">Temp</th><th scope="col">Wind</th></tr></thead>
-        <tbody id="fcTotals"><tr><td colspan="4" class="muted">Loading forecast&hellip;</td></tr></tbody>
-        <tbody id="fcPeriods"></tbody>
-      </table>
-      <p class="fine">From the National Weather Service. <a href="https://forecast.weather.gov/MapClick.php?lat=45.0105&amp;lon=-93.4553" target="_blank" rel="noopener">Full forecast</a></p>
-    </section>
-
-    <section class="sec" aria-labelledby="trH">
-      <h2 id="trH">Trucks</h2>
-      <div class="tabs" role="group" aria-label="Which vehicles">
-        <button data-fleet="snow" aria-pressed="true">Snow fleet <span id="cSnow"></span></button>
-        <button data-fleet="all" aria-pressed="false">All city vehicles <span id="cAll"></span></button>
-      </div>
-      <table class="tt">
-        <thead><tr><th scope="col">#</th><th scope="col">Status</th><th scope="col" class="num">Speed</th><th scope="col">Last report</th><th scope="col" class="num" id="milesH">Miles</th></tr></thead>
-        <tbody id="trucks"></tbody>
-      </table>
-    </section>
-
-    <footer class="source" id="about">
-      <p>Truck positions come from the City of Plymouth&rsquo;s public vehicle feed and refresh every 5 seconds. A trail means a truck drove there, not that the street is fully cleared. Salting means the spreader is reporting a rate above zero.</p>
-      <p>Not run by the city. Snow emergency and parking rules are on <a href="https://www.plymouthmn.gov/departments/public-works/streets/snow-removal" target="_blank" rel="noopener">plymouthmn.gov</a>.</p>
-    </footer>
-  </aside>
-
-  <main class="mapwrap">
-    <div id="map" role="region" aria-label="Map of trucks and trails"></div>
-    <div class="chip" id="chip" aria-live="polite"></div>
-    <div class="mapctl">
-      <div class="seg" role="group" aria-label="Trail window">
-        <button data-win="1" aria-pressed="false">1h</button>
-        <button data-win="3" aria-pressed="true">3h</button>
-        <button data-win="12" aria-pressed="false">12h</button>
-        <button data-win="24" aria-pressed="false">24h</button>
-      </div>
-      <button class="btn" id="fit" title="Zoom to all trucks">Fit</button>
-    </div>
-    <div class="zoom">
-      <button id="zin" aria-label="Zoom in">+</button>
-      <button id="zout" aria-label="Zoom out">&minus;</button>
-      <button id="locate" aria-label="Show my location" title="Show my location"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    </div>
-    <div class="legend" id="legend" aria-label="Trail legend"></div>
-    <div class="loading" id="loading" hidden>Loading trails&hellip;</div>
-  </main>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Live Plymouth, MN snow fleet radar. Check recent truck activity on a street or replay the past three hours.">
+<meta name="theme-color" content="#091516"><meta name="color-scheme" content="dark">
+<title>Plow Radar · Plymouth, MN</title>
+<link rel="stylesheet" href="./style.css?v=radar2">
+<script defer src="./streets.js?v=radar2"></script>
+<script defer src="./feed.js?v=radar2"></script>
+<script defer src="./app.js?v=radar2"></script></head><body>
+<main>
+<header><div><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#86efbd" stroke-width="1.4"><circle cx="18" cy="18" r="15.5"/><circle cx="18" cy="18" r="10" opacity=".65"/><path d="M18 18 30 8M18 0v5m0 26v5M0 18h5m26 0h5"/><path d="M18 18 30 8A15.5 15.5 0 0 0 18 2.5Z" fill="#7ef9ae" stroke="none" opacity=".33"/><circle cx="18" cy="18" r="2" fill="#86efbd"/><circle cx="11" cy="23" r="1.5" fill="#86efbd"/></svg><div><h1>Plow Radar</h1><div class="micro">PLYMOUTH / MN</div></div></div>
+<button id="find" aria-label="Find a street"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></button><div class="clock"><div id="clock"></div><div class="micro" id="status" role="status">CONNECTING</div></div></header>
+<div id="map"><canvas id="scope" tabindex="0" aria-label="Plymouth truck tracks and street map. Tap a road to check nearby GPS activity."></canvas>
+<div class="tools"><i></i><span id="count">LOADING</span></div>
+<button id="city">City view</button><button id="focus" hidden></button><p id="notice" hidden role="status"></p>
+<div class="group"><button aria-label="Zoom in" id="plus"><svg width="20" height="20" stroke="currentColor" stroke-width="1.6"><path d="M10 2V18M2 10H18"/></svg></button><button aria-label="Zoom out" id="minus"><svg width="20" height="20" stroke="currentColor" stroke-width="1.6"><path d="M2 10H18"/></svg></button><button aria-label="Return to saved pin or city center" id="center"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg></button></div>
+<a id="attr" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
 </div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=9"></script>
-</body>
-</html>
+<div class="legend"><span><i style="--c:#8dffbf"></i>0–15m</span><span><i style="--c:#34b697"></i>15–60m</span><span><i style="--c:#537d90"></i>1–3h</span><span>Trail age</span></div>
+<div class="detail">
+<div class="line"><h2><svg width="19" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 9Q18 14 10 21Q2 14 2 9a8 8 0 1 1 16 0Z"/><circle cx="10" cy="9" r="2.8"/></svg><span id="name"></span></h2><span id="age" class="age"></span><button id="pin" hidden>Save pin</button></div>
+<p class="subject" id="last"></p><p class="hint" id="hint"></p>
+<div class="time"><button id="play" aria-label="Play three-hour replay"></button><span id="start"></span><input id="range" type="range" min="0" max="10800" value="10800" step="1" aria-label="Replay time"><button id="end" aria-label="Jump to latest report">LIVE</button></div>
+<footer><span><a href="https://www.plymouthmn.gov/departments/public-works/streets/snow-removal/live-plymouth-plow-map" target="_blank" rel="noopener">City GPS</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> / <a href="https://openmaptiles.org/">OpenMapTiles</a></span><span>3 HR REPLAY</span></footer></div>
+</main>
+<dialog id="search"><div class="line"><h2>Find a street</h2><button id="close">Close</button></div>
+<input type="search" aria-label="Street name" id="query" placeholder="Street name or number" autocomplete="off" autocapitalize="words" autofocus>
+<p class="hint">Choose a street, then tap the exact spot to move the pin.</p><div id="matches"></div></dialog>
+<noscript>Enable JavaScript to display the map and city feed.</noscript></body></html>
