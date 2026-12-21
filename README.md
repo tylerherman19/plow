@@ -16,7 +16,7 @@ Find a street or tap a road. Tap again along the street to move the pin to your 
 
 Static HTML, CSS and JavaScript on GitHub Pages. No database, build step or API keys. Run `python3 -m http.server` here and open the local URL. Run `node --test` for the report checks. To refresh boundary.js use the city limits layer above and the [City of Medicine Lake](https://plymap.plymouthmn.gov/webgis/rest/services/GISPlanning/MapServer/10) exclusion with where=1=1, outSR=4326, geometryPrecision=5 and returnGeometry=true. Store only the geometry rings.
 
-Search and pin calculations stay in the browser. The same set of 80 Plymouth-area tiles is requested for everyone, nearest first. GPS queries cover the same city fleets for everyone. Neither query sends the exact pin or search text.
+Search and pin calculations stay in the browser. The same set of 80 Plymouth-area tiles is requested for everyone, from the city center outward. GPS queries cover the same city fleets for everyone. Neither query sends the exact pin or search text.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Vector tiles from [OpenFreeMap](https://openfreemap.org/) using [OpenMapTiles](https://openmaptiles.org/). DM Sans and Fraunces are served locally with their OFL licenses in fonts/. Independent project.
 

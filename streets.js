@@ -180,8 +180,8 @@ const Streets = (() => {
     }
     return result;
   }
-  async function load(cx, cy, notify) {
-    // Fixed Plymouth tile set, closest first. No addresses or pin coordinates in URLs.
+  async function load(notify) {
+    // Fixed Plymouth tile set, city center first for everyone. No addresses or pin coordinates in URLs.
     const queue = [];
     for (let x = 3933; x <= 3942; x++)
       for (let y = 5888; y <= 5895; y++) {
@@ -189,7 +189,7 @@ const Streets = (() => {
           ((x + 0.5) * 360) / 16384 - 180,
           (Math.atan(Math.sinh(Math.PI * (1 - (y + 0.5) / 8192))) * 180) / Math.PI,
         );
-        queue.push({ x, y, d: Math.hypot(a - cx, b - cy) });
+        queue.push({ x, y, d: Math.hypot(a, b) });
       }
     data.total = queue.length;
     queue.sort((a, b) => a.d - b.d);

@@ -913,7 +913,7 @@ setInterval(() => {
 }, 1000);
 Fleet.start(draw);
 let tileTimer;
-Streets.load(cx, cy, () => {
+Streets.load(() => {
   if (!tileTimer)
     tileTimer = setTimeout(() => {
       tileTimer = null;
