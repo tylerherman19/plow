@@ -1,29 +1,222 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Live Plymouth, MN snow fleet radar. Check recent truck activity on a street or replay the past three hours.">
-<meta name="theme-color" content="#091516"><meta name="color-scheme" content="dark">
-<title>Plow Radar · Plymouth, MN</title>
-<link rel="stylesheet" href="./style.css?v=radar2">
-<script defer src="./streets.js?v=radar2"></script>
-<script defer src="./feed.js?v=radar2"></script>
-<script defer src="./app.js?v=radar2"></script></head><body>
-<main>
-<header><div><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#86efbd" stroke-width="1.4"><circle cx="18" cy="18" r="15.5"/><circle cx="18" cy="18" r="10" opacity=".65"/><path d="M18 18 30 8M18 0v5m0 26v5M0 18h5m26 0h5"/><path d="M18 18 30 8A15.5 15.5 0 0 0 18 2.5Z" fill="#7ef9ae" stroke="none" opacity=".33"/><circle cx="18" cy="18" r="2" fill="#86efbd"/><circle cx="11" cy="23" r="1.5" fill="#86efbd"/></svg><div><h1>Plow Radar</h1><div class="micro">PLYMOUTH / MN</div></div></div>
-<button id="find" aria-label="Find a street"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></button><div class="clock"><div id="clock"></div><div class="micro" id="status" role="status">CONNECTING</div></div></header>
-<div id="map"><canvas id="scope" tabindex="0" aria-label="Plymouth truck tracks and street map. Tap a road to check nearby GPS activity."></canvas>
-<div class="tools"><i></i><span id="count">LOADING</span></div>
-<button id="city">City view</button><button id="focus" hidden></button><p id="notice" hidden role="status"></p>
-<div class="group"><button aria-label="Zoom in" id="plus"><svg width="20" height="20" stroke="currentColor" stroke-width="1.6"><path d="M10 2V18M2 10H18"/></svg></button><button aria-label="Zoom out" id="minus"><svg width="20" height="20" stroke="currentColor" stroke-width="1.6"><path d="M2 10H18"/></svg></button><button aria-label="Return to saved pin or city center" id="center"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg></button></div>
-<a id="attr" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-</div>
-<div class="legend"><span><i style="--c:#8dffbf"></i>0–15m</span><span><i style="--c:#34b697"></i>15–60m</span><span><i style="--c:#537d90"></i>1–3h</span><span>Trail age</span></div>
-<div class="detail">
-<div class="line"><h2><svg width="19" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 9Q18 14 10 21Q2 14 2 9a8 8 0 1 1 16 0Z"/><circle cx="10" cy="9" r="2.8"/></svg><span id="name"></span></h2><span id="age" class="age"></span><button id="pin" hidden>Save pin</button></div>
-<p class="subject" id="last"></p><p class="hint" id="hint"></p>
-<div class="time"><button id="play" aria-label="Play three-hour replay"></button><span id="start"></span><input id="range" type="range" min="0" max="10800" value="10800" step="1" aria-label="Replay time"><button id="end" aria-label="Jump to latest report">LIVE</button></div>
-<footer><span><a href="https://www.plymouthmn.gov/departments/public-works/streets/snow-removal/live-plymouth-plow-map" target="_blank" rel="noopener">City GPS</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> / <a href="https://openmaptiles.org/">OpenMapTiles</a></span><span>3 HR REPLAY</span></footer></div>
-</main>
-<dialog id="search"><div class="line"><h2>Find a street</h2><button id="close">Close</button></div>
-<input type="search" aria-label="Street name" id="query" placeholder="Street name or number" autocomplete="off" autocapitalize="words" autofocus>
-<p class="hint">Choose a street, then tap the exact spot to move the pin.</p><div id="matches"></div></dialog>
-<noscript>Enable JavaScript to display the map and city feed.</noscript></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Check for Plymouth, Minnesota street fleet GPS reports near your block and replay the past three hours."
+    />
+    <meta name="theme-color" content="#fcfbf6" />
+    <title>Plymouth Plows · Minnesota</title>
+    <link rel="stylesheet" href="./style.css?v=block1" />
+    <script defer src="./streets.js?v=block1"></script>
+    <script defer src="./boundary.js?v=block1"></script>
+    <script defer src="./feed.js?v=block1"></script>
+    <script defer src="./report.js?v=block1"></script>
+    <script defer src="./app.js?v=block1"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg class="logo" viewBox="0 0 58 34" aria-hidden="true">
+          <path fill="#154454" d="M2 8h28v13H7L2 8Zm30-3h10l5 11h4v8H32zM7 21h39v4H7z" />
+          <path fill="#fcfbf6" d="M34 8h6l3 7h-9zM7 11h2l3 7h-2zm6 0h2l3 7h-2zm6 0h2l3 7h-2z" />
+          <path fill="#d94b1c" d="M34 1h5v3h-5zm16 17 7 11H46z" />
+          <g stroke="#fcfbf6" stroke-width="2" fill="#154454">
+            <circle cx="14" cy="25" r="6" />
+            <circle cx="26" cy="25" r="6" />
+            <circle cx="39" cy="25" r="6" />
+          </g>
+        </svg>
+        <h1>Plymouth Plows</h1>
+        <button id="info" aria-label="Feed status, sources and privacy">
+          <span id="status" role="status">Checking</span
+          ><svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5m0-9v.5" />
+          </svg>
+        </button>
+      </header>
+      <section id="report" aria-label="Block report">
+        <div class="row" id="selection" hidden>
+          <button id="locate">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 10q0 4-8 12Q4 14 4 10a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" /></svg
+            ><span id="name"></span></button
+          ><button id="pin">Save block</button>
+        </div>
+        <div id="answer" aria-live="polite">
+          <h2 id="headline">Check your street</h2>
+          <p id="detail"></p>
+        </div>
+        <p id="caveat" hidden>
+          GPS can’t confirm plowing. Check the road and driveway before leaving.
+        </p>
+        <div class="row actions">
+          <button id="find">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="7" />
+              <path d="m16 16 5 5" /></svg
+            ><span id="findText">Find a street</span>
+          </button>
+          <button id="home" hidden>My block</button>
+        </div>
+        <p id="saveError" hidden role="status">
+          Browser storage unavailable. Changes apply to this tab only.
+        </p>
+      </section>
+      <section id="map" aria-label="Map">
+        <canvas
+          id="scope"
+          tabindex="0"
+          aria-label="Plymouth, Minnesota. Tap a road, or use arrows to pan, plus or minus to zoom and Enter to select the center."
+        ></canvas>
+        <div class="group">
+          <button aria-label="Zoom in" id="plus">
+            <svg viewBox="0 0 24 24"><path d="M12 4V20M4 12H20" /></svg></button
+          ><button aria-label="Zoom out" id="minus">
+            <svg viewBox="0 0 24 24"><path d="M4 12H20" /></svg></button
+          ><button aria-label="Center on selected block" id="center">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="7.4" />
+              <circle cx="12" cy="12" r="2" />
+              <path d="M12 1v5m0 12v5M1 12h5m12 0h5" />
+            </svg>
+          </button>
+        </div>
+        <button id="city">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></svg>City view
+        </button>
+        <div class="messages">
+          <button id="focus" hidden></button>
+          <p id="notice" hidden role="status"></p>
+          <span id="replaying" hidden></span>
+        </div>
+        <a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+          >© OpenStreetMap contributors</a
+        >
+      </section>
+      <section id="activity" aria-label="Fleet activity">
+        <div class="row">
+          <h3 id="area">City activity</h3>
+          <span id="clock"></span>
+        </div>
+        <p id="summary"></p>
+        <div id="vehicles"></div>
+        <div class="row" id="quiet">
+          <span id="checked"></span
+          ><button id="retry">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7m2-13v6h-6" /></svg
+            ><span id="retryText">Refresh</span>
+          </button>
+        </div>
+        <div id="timeline">
+          <div class="row">
+            <button id="play" aria-label="Play replay"></button>
+            <div class="scrub">
+              <canvas id="bars" aria-hidden="true"></canvas
+              ><input
+                id="range"
+                type="range"
+                min="0"
+                max="10800"
+                value="10800"
+                step="1"
+                aria-label="Replay time"
+              />
+            </div>
+            <button id="end" aria-label="Return to the present">Now</button>
+          </div>
+          <div class="row ticks">
+            <span id="start"></span><span>3-hour replay</span><span id="until"></span>
+          </div>
+        </div>
+        <div class="legend" id="legend">
+          <span>Trail age</span><span>0–15m</span><span>15–60m</span><span>1–3h</span>
+        </div>
+      </section>
+      <footer>
+        <button id="about">Sources &amp; privacy</button
+        ><a
+          href="https://www.plymouthmn.gov/departments/public-works/streets/snow-removal/live-plymouth-plow-map"
+          target="_blank"
+          rel="noopener"
+          >Plymouth, MN<svg viewBox="0 0 24 24"><path d="M6 18 18 6m-11 0h11v11" /></svg
+        ></a>
+      </footer>
+    </main>
+    <dialog id="search" aria-labelledby="searchTitle">
+      <div class="row">
+        <h3 id="searchTitle">Find a street</h3>
+        <button id="close">Close</button>
+      </div>
+      <input
+        type="search"
+        aria-label="Street name"
+        id="query"
+        placeholder="Street name or number"
+        autocomplete="off"
+        autocapitalize="words"
+        autofocus
+      />
+      <p>
+        Choose a cross street, then tap the road to adjust your pin. Searches stay on this device.
+      </p>
+      <div id="matches"></div>
+    </dialog>
+    <dialog id="source" aria-labelledby="sourceTitle">
+      <div class="row">
+        <h3 id="sourceTitle">About this map</h3>
+        <button id="dismiss">Close</button>
+      </div>
+      <p id="health"></p>
+      <button id="refresh">Refresh GPS</button>
+      <h4>What the marks mean</h4>
+      <p>
+        Each pin checks for a truck GPS report within 33 metres, including intersections. A truck
+        could be stopped or doing other work. GPS gaps can hide a pass. A spreader setting doesn’t
+        confirm material was applied.
+      </p>
+      <p>
+        Solid markers show reports up to 90 seconds old. Outlines show last positions up to 15
+        minutes old. A rust outline also marks a selected truck’s historical report. Trails connect
+        close reports. Replay bars count distinct trucks reporting across the city every five
+        minutes.
+      </p>
+      <h4>Where the data comes from</h4>
+      <p>
+        The
+        <a
+          href="https://plymap.plymouthmn.gov/webgis/rest/services/PreCiseAssets/MapServer"
+          target="_blank"
+          rel="noopener"
+          >Plymouth GPS feed</a
+        >
+        covers street and cul-de-sac fleets. County and state fleets, private roads and driveways
+        aren’t tracked separately.
+        <a
+          href="https://plymap.plymouthmn.gov/webgis/rest/services/ParcelViewer/MapServer/6"
+          target="_blank"
+          rel="noopener"
+          >City limits</a
+        >
+        exclude <a href="https://plymap.plymouthmn.gov/webgis/rest/services/GISPlanning/MapServer/10" target="_blank" rel="noopener">Medicine Lake</a>. Boundaries are approximate and don’t tell us who maintains a road.
+      </p>
+      <h4>Your block</h4>
+      <p>
+        One pin is saved in this browser. Use Remove to forget it. The map loads the same Plymouth
+        tiles for everyone, nearest first. GPS requests cover the whole city. No exact pin or search
+        is sent.
+      </p>
+      <p>
+        Independent project. Central time. Map data ©
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via
+        <a href="https://openfreemap.org/">OpenFreeMap</a> and
+        <a href="https://openmaptiles.org/">OpenMapTiles</a>.
+      </p>
+    </dialog>
+    <noscript>Enable JavaScript to display the map and city feed.</noscript>
+  </body>
+</html>
