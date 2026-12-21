@@ -9,12 +9,12 @@
     />
     <meta name="theme-color" content="#fcfbf6" />
     <title>Plymouth Plows · Minnesota</title>
-    <link rel="stylesheet" href="./style.css?v=block1" />
-    <script defer src="./streets.js?v=block1"></script>
-    <script defer src="./boundary.js?v=block1"></script>
-    <script defer src="./feed.js?v=block1"></script>
-    <script defer src="./report.js?v=block1"></script>
-    <script defer src="./app.js?v=block1"></script>
+    <link rel="stylesheet" href="./style.css?v=home3" />
+    <script defer src="./streets.js?v=home3"></script>
+    <script defer src="./boundary.js?v=home3"></script>
+    <script defer src="./feed.js?v=home3"></script>
+    <script defer src="./report.js?v=home3"></script>
+    <script defer src="./app.js?v=home3"></script>
   </head>
   <body>
     <main>
@@ -45,21 +45,29 @@
               <path d="M20 10q0 4-8 12Q4 14 4 10a8 8 0 0 1 16 0Z" />
               <circle cx="12" cy="10" r="3" /></svg
             ><span id="name"></span></button
-          ><button id="pin">Save block</button>
+          ><button id="pin">Set as home</button>
         </div>
         <div id="answer" aria-live="polite">
-          <h2 id="headline">Check your street</h2>
+          <h2 id="headline">Plymouth today</h2>
           <p id="detail"></p>
         </div>
         <p id="caveat" hidden>
           GPS can’t confirm plowing. Check the road and driveway before leaving.
         </p>
+        <div id="drive" hidden>
+          <div class="row">
+            <h3>My driveway</h3>
+            <button id="clearDrive">I shoveled</button>
+          </div>
+          <p id="driveReport" role="status"></p>
+          <button id="undo" hidden>Undo</button>
+        </div>
         <div class="row actions">
           <button id="find">
             <svg viewBox="0 0 24 24">
               <circle cx="10.5" cy="10.5" r="7" />
               <path d="m16 16 5 5" /></svg
-            ><span id="findText">Find a street</span>
+            ><span id="findText">Choose home block</span>
           </button>
           <button id="home" hidden>My block</button>
         </div>
@@ -202,13 +210,20 @@
           rel="noopener"
           >City limits</a
         >
-        exclude <a href="https://plymap.plymouthmn.gov/webgis/rest/services/GISPlanning/MapServer/10" target="_blank" rel="noopener">Medicine Lake</a>. Boundaries are approximate and don’t tell us who maintains a road.
+        exclude
+        <a
+          href="https://plymap.plymouthmn.gov/webgis/rest/services/GISPlanning/MapServer/10"
+          target="_blank"
+          rel="noopener"
+          >Medicine Lake</a
+        >. Boundaries are approximate and don’t tell us who maintains a road.
       </p>
       <h4>Your block</h4>
       <p>
-        One pin is saved in this browser. Use Remove to forget it. The map loads the same Plymouth
-        tiles for everyone, nearest first. GPS requests cover the whole city. No exact pin or search
-        is sent.
+        Your home pin and the time you shoveled stay in this browser. Remove forgets both. A home
+        link includes an approximate map location. Anyone you share it with can open that block. The
+        page removes this part of the link when it opens. The map loads the same Plymouth tiles for
+        everyone, from the city center outward. GPS requests cover the whole city. No exact pin or search is sent.
       </p>
       <p>
         Independent project. Central time. Map data ©

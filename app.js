@@ -17,15 +17,24 @@ try {
   )
     saved = p;
 } catch {}
+let pendingHome = Reports.homeCell(location.hash, cityLimits);
+if (location.hash.startsWith("#home=")) {
+  try {
+    history.replaceState(null, "", location.pathname + location.search);
+  } catch {}
+}
+if (saved && pendingHome && Math.hypot(saved[0] - pendingHome[0], saved[1] - pendingHome[1]) < 60)
+  pendingHome = null;
+const initial = pendingHome || saved;
 let c = ctx,
   W,
   H,
   R,
   D,
-  cx = saved?.[0] ?? 850,
-  cy = saved?.[1] ?? 500,
-  span = saved ? 1250 : 8200,
-  sel = saved,
+  cx = initial?.[0] ?? 850,
+  cy = initial?.[1] ?? 500,
+  span = initial ? 1060 : 8200,
+  sel = pendingHome ? null : saved,
   targets = [],
   track = null,
   cut = null,
@@ -471,16 +480,39 @@ function readout({ now, at, from, bins, positions, near, hit, newest }) {
         " · Show all",
     );
   $("selection").hidden = !sel;
-  put("pin", isSaved() ? "Remove" : "Save block");
+  const atHome = !!isSaved() && covered;
+  put("pin", isSaved() ? "Remove" : saved ? "Move home here" : "Set as home");
+  $("pin").hidden = !!sel && !covered && !isSaved();
   $("pin").setAttribute(
     "aria-label",
-    isSaved() ? "Remove saved block" : "Save block on this browser",
+    isSaved() ? "Remove saved block" : saved ? "Move home here" : "Set as home",
   );
   $("home").hidden = !saved || !!isSaved();
   $("saveError").hidden = !saveError;
-  put("name", sel?.[2] || "");
+  put("name", (atHome ? "Home · " : "") + (sel?.[2] || ""));
   $("name").title = sel?.[2] || "";
-  put("findText", sel ? "Change street" : "Find a street");
+  put("findText", saved || sel ? "Other streets" : "Choose home block");
+  $("report").classList.toggle("atHome", !!atHome);
+  $("drive").hidden = !atHome || replay;
+  if (atHome && !replay) {
+    const cleared = Number.isFinite(saved[3]) && saved[3] > 0 && saved[3] <= now ? saved[3] : null;
+    const stamp = cleared
+      ? new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZone: "America/Chicago",
+        }).format(cleared)
+      : "";
+    put(
+      "driveReport",
+      (cleared ? "Shoveled " + stamp + ". " : "") +
+        Reports.driveway(cleared, hit, now, state, feed.windowMs),
+    );
+    put("clearDrive", cleared ? "Log again" : "I shoveled");
+    $("undo").hidden = !cleared;
+  }
   const [title, body] = Reports.answer({
     sel,
     covered,
@@ -490,11 +522,26 @@ function readout({ now, at, from, bins, positions, near, hit, newest }) {
     time: hit && short(hit.t),
     age: hit && ageText(at - hit.t),
   });
-  put("headline", title);
-  put("detail", (replay ? "Replay at " + short(at) + " · " : "") + body);
+  put(
+    "headline",
+    pendingHome
+      ? "Opening your block…"
+      : atHome && hit
+        ? "Truck near home " + ageText(at - hit.t)
+        : title,
+  );
+  put(
+    "detail",
+    pendingHome
+      ? "Locating your road on the Plymouth map."
+      : (replay ? "Replay at " + short(at) + " · " : "") + body,
+  );
   $("caveat").hidden = !covered;
   const list = [...(covered ? near : positions).values()].sort((a, b) => b.t - a.t);
-  put("area", covered && newest ? "Within ½ mile" : "City activity");
+  put(
+    "area",
+    atHome ? "Within ½ mile of home" : covered && newest ? "Within ½ mile" : "City activity",
+  );
   const count = list.length,
     seen = targets.length;
   const period = replay ? "so far in replay" : "in three hours";
@@ -537,6 +584,7 @@ function readout({ now, at, from, bins, positions, near, hit, newest }) {
   );
 }
 function select(p, zoom) {
+  pendingHome = null;
   sel = p;
   track = null;
   saveError = false;
@@ -547,16 +595,24 @@ function select(p, zoom) {
   }
   paint();
 }
-$("pin").onclick = () => {
-  saved = isSaved() ? null : sel;
+function storeHome(p) {
+  saved = p;
   try {
     if (saved) localStorage.setItem(key, JSON.stringify(saved));
     else localStorage.removeItem(key);
     saveError = false;
   } catch {
+    put("saveError", "Browser storage unavailable. Changes apply to this tab only.");
     saveError = true;
   }
   draw();
+}
+$("pin").onclick = () => storeHome(isSaved() ? null : sel.slice(0, 3));
+$("clearDrive").onclick = () => {
+  if (isSaved() && cut === null) storeHome([...saved.slice(0, 3), Date.now()]);
+};
+$("undo").onclick = () => {
+  if (isSaved()) storeHome(saved.slice(0, 3));
 };
 $("center").onclick = $("locate").onclick = () => {
   if (sel) select(sel, true);
@@ -584,6 +640,7 @@ $("refresh").onclick = $("retry").onclick = async () => {
   put("retryText", "Refresh");
 };
 $("city").onclick = () => {
+  pendingHome = null;
   cx = -350;
   cy = 200;
   span = 11000;
@@ -603,8 +660,15 @@ function pick(x, y) {
       return;
     }
   }
-  let best = 20,
-    found;
+  const found = nearestRoad(x, y, 20);
+  if (found) select(found, !sel || span > 3400);
+  else {
+    track = null;
+    draw();
+  }
+}
+function nearestRoad(x, y, best) {
+  let found;
   for (const k of ["main", "street"])
     for (const [n, pts, f] of data[k]) {
       if (!visible(f)) continue;
@@ -622,12 +686,41 @@ function pick(x, y) {
         }
       }
     }
-  if (found) select(found, !sel || span > 3400);
-  else {
-    track = null;
-    draw();
+  return found;
+}
+function resolveHome() {
+  if (!pendingHome || !W || !H || !data.total) return;
+  const road = nearestRoad(X(pendingHome[0]), Y(pendingHome[1]), 24 * R);
+  if (road && Reports.inside(road, cityLimits)) {
+    select(road, true);
+    if (!saved) storeHome(road);
+  } else if (data.loaded + data.failed === data.total) {
+    pendingHome = null;
+    if (saved) select(saved, true);
+    put("saveError", "Couldn't locate that block. Tap a road or reload the page.");
+    saveError = true;
   }
 }
+window.addEventListener("hashchange", () => {
+  const cell = Reports.homeCell(location.hash, cityLimits);
+  if (!cell) return;
+  try {
+    history.replaceState(null, "", location.pathname + location.search);
+  } catch {}
+  stop();
+  cut = null;
+  if (saved && Math.hypot(cell[0] - saved[0], cell[1] - saved[1]) < 60) {
+    select(saved, true);
+    return;
+  }
+  pendingHome = cell;
+  sel = null;
+  track = null;
+  [cx, cy] = cell;
+  span = 1060;
+  paint();
+  resolveHome();
+});
 const touches = new Map();
 let gesture = null,
   frame;
@@ -805,7 +898,10 @@ $("play").onclick = () => {
 };
 stop();
 paint();
-new ResizeObserver(paint).observe(cv);
+new ResizeObserver(() => {
+  paint();
+  resolveHome();
+}).observe(cv);
 document.fonts.ready.then(paint);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
@@ -817,10 +913,11 @@ setInterval(() => {
 }, 1000);
 Fleet.start(draw);
 let tileTimer;
-Streets.load(cx, cy, () => {
+Streets.load(() => {
   if (!tileTimer)
     tileTimer = setTimeout(() => {
       tileTimer = null;
+      resolveHome();
       schedule();
       if (
         $("search").open &&
