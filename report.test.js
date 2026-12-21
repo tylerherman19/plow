@@ -49,3 +49,18 @@ test("known observations survive failed updates and include uncertainty", () => 
   assert.match(detail, /Last known report/);
   assert.match(detail, /spreader setting/);
 });
+
+test("only valid Plymouth home cells open a location", () => {
+  const home = "#home=" + (500).toString(36).repeat(2);
+  assert.equal(Reports.homeCell(home, cityLimits).join(","), "0,0");
+  for (const bad of ["#home=0000", "#home=zzzz", "#home=invalid", home + "!", ""])
+    assert.equal(Reports.homeCell(bad, cityLimits), null);
+});
+test("driveway status uses only later observations and limits negative findings", () => {
+  const note = (t, state = "Updating", age = 120000) =>
+    Reports.driveway(now - age, t ? { t } : null, now, state, 10800000);
+  assert.match(note(now - 30000), /afterward/);
+  assert.match(note(now - 130000), /No nearby report/);
+  assert.match(note(null, "Partial feed"), /inconclusive/);
+  assert.match(note(null, "Updating", 11000000), /three hours/);
+});

@@ -604,3 +604,62 @@ dialog .row button {
     height: clamp(298px, 47svh, 530px);
   }
 }
+
+#drive {
+  margin-top: 18px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+#drive h3 {
+  font-size: 1rem;
+}
+#drive p {
+  margin-top: 6px;
+  font-size: 0.88rem;
+}
+#clearDrive {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 18px;
+}
+#clearDrive:hover {
+  background: var(--action);
+}
+#undo {
+  font-size: 0.84rem;
+  text-decoration: underline;
+  padding: 0;
+  min-width: 44px;
+}
+.atHome #pin {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.atHome #find {
+  font-size: 0.86rem;
+  background: none;
+  color: var(--action);
+  padding: 0;
+  flex: none;
+  justify-content: start;
+  min-height: 44px;
+  height: auto;
+}
+.atHome .actions {
+  margin-top: 2px;
+}
+.atHome #find svg {
+  width: 16px;
+}
+#report.atHome {
+  padding-bottom: 8px;
+}
+@media (max-width: 365px) {
+  #area {
+    font-size: 1rem;
+  }
+  #clock {
+    flex: none;
+    font-size: 0.74rem;
+  }
+}

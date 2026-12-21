@@ -2,7 +2,7 @@
 
 [Open the Plymouth, MN map](https://tylerherman19.github.io/plow/)
 
-Find a street or tap a road. Tap again along the street to move the pin to your block. **Save block** remembers just that spot in this browser using the existing `plymouth.radar.pin` key. **Remove** forgets it. **City view** clears the current selection, **My block** restores the saved pin, and tapping the street name recenters the selected block. Pinch, scroll or use the zoom buttons. With the map focused, arrow keys pan, plus and minus zoom and Enter selects the central road.
+Find a street or tap a road. Tap again along the street to move the pin to your block. **Set as home** remembers just that spot in this browser using the existing `plymouth.radar.pin` key. **Remove** forgets it. **City view** clears the current selection, **My block** restores the saved pin, and tapping the street name recenters the selected block. Pinch, scroll or use the zoom buttons. With the map focused, arrow keys pan, plus and minus zoom and Enter selects the central road.
 
 ## Reading a report
 
@@ -19,3 +19,9 @@ Static HTML, CSS and JavaScript on GitHub Pages. No database, build step or API 
 Search and pin calculations stay in the browser. The same set of 80 Plymouth-area tiles is requested for everyone, nearest first. GPS queries cover the same city fleets for everyone. Neither query sends the exact pin or search text.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Vector tiles from [OpenFreeMap](https://openfreemap.org/) using [OpenMapTiles](https://openmaptiles.org/). DM Sans and Fraunces are served locally with their OFL licenses in fonts/. Independent project.
+
+## My driveway
+
+At home, **I shoveled** records a local timestamp with the saved pin. A later observation within 33 metres prompts a visual check of the driveway entrance. This works while viewing the page and within the city history window. There are no background notifications or inferences about actual snow or blade position.
+
+A personal link can include a #home fragment with a 20-metre local map cell. The page removes it from the address bar, snaps to a nearby mapped road and saves it if no home exists. Existing homes take priority within 60 metres. A different home requires an explicit change. The fragment is readable by anyone holding the link. Only share the plain site URL publicly.
